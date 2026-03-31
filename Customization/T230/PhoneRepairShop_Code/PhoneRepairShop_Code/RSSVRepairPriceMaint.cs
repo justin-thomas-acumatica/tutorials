@@ -42,9 +42,24 @@ namespace PhoneRepairShop
         public SelectFrom<ContractTemplate>.
             Where<ContractTemplate.contractCD.IsEqual<defaultWarranty>>.
             View DefaultWarranty = null!;
+
+        public PXFilter<MasterTable> MasterView;
+        public PXFilter<DetailsTable> DetailsView;
+
+        [Serializable]
+        public class MasterTable : PXBqlTable, IBqlTable
+        {
+
+        }
+
+        [Serializable]
+        public class DetailsTable : PXBqlTable, IBqlTable
+        {
+
+        }
         #endregion
-		
-	#region Actions
+
+        #region Actions
         public PXAction<RSSVRepairPrice> ValidateItemPrices = null!;
         [PXButton(DisplayOnMainToolbar = false, CommitChanges = true)]
         [PXUIField(DisplayName = "Validate Prices", Enabled = true)]
@@ -61,15 +76,20 @@ namespace PhoneRepairShop
             Actions.PressSave();
 
             var repairPriceItem = RepairPrices.Current;
-            //Execute ValidatePrices method asynchronously using PXLongOperation.StartOperation
-            PXLongOperation.StartOperation(this, () => ValidatePrices(repairPriceItem));
+            // Execute the ValidatePrices method asynchronously by
+            // using LongOperationManager.StartOperation
+            LongOperationManager.StartOperation(cancellationToken =>
+            {
+                ValidatePrices(repairPriceItem);
+            });
 
             // Return the local list variable.
             return list;
         }
         #endregion
-		
-	private static void ValidatePrices(RSSVRepairPrice repairPriceItem)
+
+
+        private static void ValidatePrices(RSSVRepairPrice repairPriceItem)
         {
             /* Create an instance of the RSSVRepairPriceMaint graph and set 
                the Current property of its RepairPrices view.*/
